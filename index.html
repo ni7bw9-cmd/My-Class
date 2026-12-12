@@ -220,3 +220,242 @@ th{color:var(--muted);font-weight:700;font-size:12.5px}
 .cert h3{font-size:26px;color:var(--accent)}
 .cert .nm{font-family:var(--font-display);font-size:24px;margin:10px 0;color:var(--fg)}
 .timer{font-family:var(--font-display);font-size:48px;color:var(--red);te
+.msg code{direction:ltr;unicode-bidi:isolate;background:var(--surface);border-radius:5px;padding:0 4px;font-size:.92em}
+.msg .cpy{display:inline-block;margin-top:8px;margin-inline-end:6px}
+.msg .rty{color:var(--red);border-color:var(--red)}
+.sugs{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.disc{font-size:11px;color:var(--muted);margin-top:6px}
+.chat form button:disabled,.chat form input:disabled{opacity:.55}
+
+/* التثبيت */
+.inst{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.inst .ic{font-size:28px}
+
+/* الهاتف: لمس أسهل وورقة سفلية للنوافذ */
+@media (max-width:600px){
+  body{font-size:15.5px}
+  .top{position:static;gap:8px;padding-block:8px}
+  .tabs{top:env(safe-area-inset-top,0px)}
+  .brand h1{font-size:17px}.brand p{display:none}
+  .ctl{width:100%;flex-wrap:nowrap;justify-content:space-between;gap:6px}
+  .ctl .seg{flex:1 1 auto;min-width:0}.ctl .seg button{flex:1;padding:7px 8px;font-size:12.5px;white-space:nowrap}
+  .ctl>.btn{flex:none;padding:6px 10px;min-height:38px}
+  .seg button{padding:7px 12px}.btn{min-height:42px}.btn.sm{min-height:36px}
+  .opt{padding:13px 12px}
+  .overlay{place-items:end center;padding:0}
+  .modal{width:100%;border-radius:20px 20px 0 0;max-height:92dvh;padding-bottom:calc(16px + env(safe-area-inset-bottom,0px))}
+  #imgModal{place-items:center}
+  .hero h2{font-size:23px}
+  .toast{bottom:calc(92px + env(safe-area-inset-bottom,0px))}
+  .xhead{border-radius:20px 20px 0 0}
+}
+@media (prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}.mbar i,.xprog i{transition:none}}
+</style>
+
+<div class="wrap">
+<header class="top">
+  <div class="brand"><div class="logo" aria-hidden="true">٩</div><div><h1>مدرستي الذكية 9</h1><p>المنهاج الفلسطيني · الصف التاسع الأساسي</p></div></div>
+  <div class="ctl">
+    <div class="seg" role="group" aria-label="الفصل الدراسي"><button id="sem1" data-act="sem" data-v="1" aria-pressed="true">الفصل الأول</button><button id="sem2" data-act="sem" data-v="2" aria-pressed="false">الفصل الثاني</button></div>
+    <button class="btn" id="themeBtn" type="button" aria-label="تبديل المظهر: تلقائي">🌓</button><button class="btn" id="langBtn" data-act="lang" aria-label="Language">EN</button><button class="btn" id="roleBtn" data-act="roleOpen">طالب</button>
+    <button class="btn sm share-app-btn" type="button" data-share-app title="مشاركة التطبيق">مشاركة</button>
+  </div>
+</header>
+<div class="tatreez" aria-hidden="true"></div>
+<nav class="tabs" id="tabs" aria-label="الأقسام">
+  <a href="#home" data-v="home">الرئيسية</a>
+  <a href="#exams" data-v="exams">الاختبارات</a>
+  <a href="#sections" data-v="sections">الأدوات</a>
+  <a href="#teacher-ai" data-v="teacher-ai">المعلم الذكي</a>
+  <a href="#names" data-v="names">أسماء الله الحسنى</a>
+  <a href="#modules" data-v="modules">وحدات المنصة</a>
+  <a href="#checks" data-v="checks">فحص النظام</a>
+  <a href="#review" data-v="review">بنك الأسئلة والمراجعة</a>
+  <a href="#student-tools" data-v="student-tools">مركز الطالب</a>
+</nav>
+
+<main>
+<!-- HOME -->
+<section class="view" id="v-home">
+  <div class="hero">
+    <h2>منصة الصف التاسع في مكان واحد</h2>
+    <p>مواد المنهاج، وامتحانات مبنية على نصوص الكتب تُصحَّح فورًا مع تحليل أخطائك ومولّد امتحانات من الكتاب، وأدوات تفاعلية للعلوم والرياضيات والتكنولوجيا.</p>
+    <div class="hero-actions"><button class="btn inv" data-act="go" data-v="exams">ابدأ اختبارًا</button><button class="btn line" data-act="go" data-v="sections">افتح الأدوات</button></div>
+    <div class="clock" id="clock"></div>
+  </div>
+  <div class="card" id="teacherPanel" hidden style="border-color:var(--gold);background:var(--gold-soft)">
+    <h3>لوحة المعلم</h3><p class="sub" id="syncNote">ما تضيفه يُحفظ على هذا الجهاز فقط.</p>
+    <div class="hero-actions"><button class="btn gold" data-act="open" data-v="examModal">إعلان امتحان مدرسي</button><button class="btn primary" data-act="open" data-v="taskModal">إضافة واجب</button><button class="btn" data-act="open" data-v="dhikrModal">إضافة ذكر</button></div>
+  </div>
+  <div class="grid wide home-cards" style="grid-template-columns:1fr">
+    <div class="card"><div class="sec-head"><h3>الامتحانات المدرسية</h3><span class="pill gold" id="examCount"></span></div><div class="list" id="schoolExams"></div></div>
+    <div class="card"><div class="sec-head"><h3>الواجبات</h3><span class="pill" id="taskCount"></span></div><div class="list" id="taskList"></div></div>
+  </div>
+  <div>
+    <div class="sec-head"><div><h2>مواد الصف التاسع</h2><p id="semLabel"></p></div></div>
+    <div class="grid" id="subjects" style="margin-top:12px"></div>
+    <p class="sub" style="color:var(--muted);font-size:12px;margin-top:10px">عناوين الفصل الأول من الكتب المدرسية المرفوعة. الفصل الثاني للمواد التي لم يُرفع جزؤها الثاني ما زال من الملف الأصلي.</p>
+  </div>
+  <div id="progBottom" style="margin-top:18px"><div class="sec-head"><div><h2>تقدمك</h2><p>إحصائياتك من نتائج امتحاناتك على التطبيق.</p></div></div><div class="card" style="margin-bottom:10px"><div class="stat-grid" id="stats"></div></div><div id="progDash"></div></div>
+</section>
+
+<!-- EXAMS -->
+<section class="view" id="v-exams" hidden>
+  <div class="sec-head"><div><h2>الامتحانات المتقدمة</h2><p>أسئلة مبنية على نصوص كتب الصف التاسع مع رقم الصفحة، ومولّد امتحانات حسب الكتاب والصفحات والصعوبة والعلامة.</p></div></div>
+  <div id="curPanel"></div>
+  <div class="filters" hidden>
+    <input type="search" id="examSearch" placeholder="ابحث باسم المادة أو رقم الاختبار" aria-label="بحث">
+    <select id="examSubject" aria-label="المادة"></select>
+    <select id="examStatus" aria-label="الحالة"><option value="all">كل الحالات</option><option value="done">تم حلها</option><option value="todo">لم تُحل بعد</option></select>
+  </div>
+  <p hidden class="sub" id="examCountLine" style="color:var(--muted);font-size:13px"></p>
+  <div id="exList"></div>
+  <div class="grid" id="examGrid" hidden></div>
+</section>
+
+<!-- SECTIONS -->
+<section class="view" id="v-sections" hidden>
+  <div class="sec-head"><div><h2>الأدوات والأقسام</h2><p>28 قسمًا، والأدوات التي تعمل الآن مُعلَّمة.</p></div></div>
+  <div class="tool" id="toolBox" hidden></div>
+  <div class="filters"><input type="search" id="secSearch" placeholder="ابحث عن أداة" aria-label="بحث في الأدوات"></div>
+  <div class="grid wide" id="secGrid"></div>
+</section>
+
+<!-- AI -->
+<section class="view" id="v-teacher-ai" hidden>
+  <div class="sec-head"><div><h2>المعلم الذكي</h2><p>يبحث أولًا في صفحات الكتب الثمانية، ويسترجع المقاطع الأقرب للسؤال مع توثيق المادة والصفحة؛ وإذا لم يجد مصدرًا كافيًا يطلب توضيحًا بدل اختراع الإجابة.</p></div></div>
+  <div class="card" style="margin-bottom:12px"><b>📷 صوّر الصفحة أو ارفعها من ملفاتك</b><p style="font-size:12.5px;color:var(--muted);margin:6px 0">التقط صورة بالكاميرا، أو اختر صورة من المعرض، أو ملف PDF من جهازك، وسيحلّه المعلم الذكي خطوة بخطوة.</p><div class="hero-actions"><label class="btn primary sm" style="cursor:pointer">📷 كاميرا<input type="file" id="solveImg" accept="image/*" capture="environment" hidden></label><label class="btn sm" style="cursor:pointer">🖼️ من المعرض / الملفات<input type="file" id="solveFile" accept="image/*,application/pdf" hidden></label></div></div>
+  <div class="card chat" style="padding:0">
+    <div id="aiContextBar" class="kb-ctx-bar" hidden></div>
+    <div class="msgs" id="msgs" role="log" aria-live="polite" aria-label="محادثة المعلم الذكي"></div>
+    <form id="chatForm"><input type="text" id="chatInput" placeholder="اكتب سؤالك، مثل: اشرح قانون أوم" aria-label="سؤالك" autocomplete="off"><button class="btn primary" type="submit">إرسال</button></form>
+  </div>
+  <div><p style="font-size:12.5px;color:var(--muted)">أسئلة مقترحة</p>
+  <div class="quick">
+    <button class="btn sm" data-act="ask" data-q="اشرح نظرية فيثاغورس">فيثاغورس</button>
+    <button class="btn sm" data-act="ask" data-q="ما هو قانون أوم؟">قانون أوم</button>
+    <button class="btn sm" data-act="ask" data-q="ما علامات إعراب الممنوع من الصرف؟">الممنوع من الصرف</button>
+    <button class="btn sm" data-act="ask" data-q="اشرح قانون مندل">مندل</button>
+    <button class="btn sm" data-act="ask" data-q="ما هي البوابات المنطقية؟">البوابات المنطقية</button>
+    <button class="btn sm" data-act="ask" data-q="حدثني عن ثورة 1936">ثورة 1936</button>
+  </div></div>
+  <div class="card" id="textbookSearchCard" style="margin-top:12px">
+    <b>🔎 البحث في صفحات الكتب</b>
+    <p class="sub" style="font-size:12.5px;color:var(--muted)">ابحث بكلمة أو عبارة، ويمكنك تحديد المادة. تظهر النتائج مع رقم الصفحة الفعلي من بيانات الكتاب.</p>
+    <div class="filters" style="margin-top:8px">
+      <input type="search" id="bookSearchQuery" placeholder="مثال: قانون أوم، الممنوع من الصرف..." aria-label="ابحث في كتب الصف التاسع">
+      <select id="bookSearchSubject" aria-label="تصفية البحث حسب المادة">
+        <option value="">كل المواد</option><option value="math">الرياضيات</option><option value="arabic">اللغة العربية</option><option value="english">اللغة الإنجليزية</option><option value="science">العلوم والحياة</option><option value="islamic">التربية الإسلامية</option><option value="social">الدراسات الاجتماعية</option><option value="tajweed">التلاوة والتجويد</option><option value="technology">التكنولوجيا</option>
+      </select>
+      <input type="number" id="bookSearchPage" min="1" placeholder="الصفحة (اختياري)" aria-label="تصفية حسب رقم الصفحة" style="max-width:140px">
+      <button class="btn primary sm" type="button" data-act="bookSearch">بحث</button>
+    </div>
+    <div id="bookSearchResults" aria-live="polite"></div>
+  </div>
+  <div><div class="sec-head"><p style="font-size:12.5px;color:var(--muted)" id="kbCount"></p></div>
+    <div class="chips" id="kbSubj" style="margin-top:6px"></div><div class="quick" id="kbTopics"></div></div>
+  <p style="font-size:12.5px;color:var(--muted)">تنبيه: إجابات القاعدة المحلية محدودة ولا تغطي المنهاج كاملًا، وإجابات الذكاء الاصطناعي تحتاج اتصالًا بالإنترنت وقد تحتوي على أخطاء؛ راجع الكتاب المدرسي أو معلمك عند الشك.</p>
+</section>
+
+<!-- NAMES -->
+<section class="view" id="v-names" hidden>
+  <div class="sec-head"><div><h2>أسماء الله الحسنى</h2><p>«إن لله تسعة وتسعين اسمًا من أحصاها دخل الجنة»، متفق عليه</p></div><div class="pill" id="memCount"></div></div>
+  <div class="filters"><input type="search" id="nameSearch" placeholder="ابحث عن اسم أو معنى" aria-label="بحث"><button class="btn danger sm" data-act="resetNames">تصفير الحفظ</button></div>
+  <div class="chips" id="nameCats"></div>
+  <div class="grid small" id="nameGrid"></div>
+</section>
+
+<!-- MODULES -->
+<section class="view" id="v-modules" hidden>
+  <div class="sec-head"><div><h2>وحدات المنصة</h2><p id="modSummary"></p></div></div>
+  <div class="grid wide" id="modGrid"></div>
+  <div id="extraTools" style="display:grid;gap:12px;margin-top:14px">
+   <div class="card"><h3>🗓️ جدول الحصص</h3><p style="font-size:12.5px;color:var(--muted)">اكتب موادك في كل حصة، ويُحفظ تلقائيًا على جهازك.</p><div style="overflow-x:auto"><table id="ttTbl" style="width:100%;border-collapse:collapse;min-width:520px"></table></div></div>
+   <div class="card"><h3>⚖️ ميزان الصرف</h3><p style="font-size:12.5px;color:var(--muted)">اكتب جذرًا ثلاثيًا سالمًا (مثل: كتب) لترى الاشتقاقات. لا يصلح للمعتل والمضعّف والمهموز.</p><input id="srfIn" maxlength="3" placeholder="الجذر" autocomplete="off"><div id="srfOut" style="margin-top:8px"></div></div>
+   <div class="card"><h3>🗣️ مدرب المحادثة الإنجليزية</h3><p style="font-size:12.5px;color:var(--muted)">اكتب بالإنجليزية فيردّ عليك المدرب ويصحّح أخطاءك (يحتاج الذكاء الاصطناعي).</p><div id="enMsgs" style="min-height:48px;white-space:pre-wrap;margin-bottom:8px"></div><div style="display:flex;gap:8px"><input id="enIn" dir="ltr" placeholder="Write in English…" style="flex:1" autocomplete="off"><button class="btn primary" id="enBtn" type="button">Send</button></div></div>
+   <div class="card"><h3>🔔 إشعارات الواجبات</h3><p style="font-size:12.5px;color:var(--muted)">فعّلها ليصلك تنبيه عند نشر واجب جديد أثناء فتح التطبيق.</p><button class="btn" id="notifBtn" type="button">تفعيل الإشعارات</button></div>
+  </div>
+</section>
+
+<!-- CHECKS -->
+<section class="view" id="v-checks" hidden>
+  <div class="sec-head"><div><h2>فحص النظام</h2><p>فحوصات تُنفَّذ فعليًا على بيانات الصفحة ودوالها.</p></div><button class="btn primary" data-act="runChecks">أعد التشغيل</button></div>
+  <div class="grid small" id="checkStats"></div>
+  <div class="card" style="padding:0" id="checkList"></div>
+</section>
+
+<section class="view" id="v-review" hidden>
+  <div class="sec-head"><div><h2>بنك الأسئلة والمراجعة الذكية</h2><p>اجمع أسئلتك المهمة، وراجع أخطاءك بتكرار متباعد، ونظّم مذاكرتك.</p></div></div>
+  <div class="rp-tabs" role="tablist" aria-label="أقسام المراجعة">
+    <button class="btn primary sm" data-rp-tab="bank" aria-pressed="true">بنك الأسئلة</button>
+    <button class="btn sm" data-rp-tab="mistakes" aria-pressed="false">مراجعة الأخطاء <span id="rpDueCount" class="pill gold">0</span></button>
+    <button class="btn sm" data-rp-tab="plan" aria-pressed="false">خطة الدراسة</button>
+  </div>
+  <div id="rp-bank">
+    <div class="card" style="margin-bottom:10px"><div class="filters" style="margin:0"><input id="rpSearch" type="search" placeholder="ابحث في نص الأسئلة أو الشرح" aria-label="ابحث في بنك الأسئلة"><select id="rpSubject" aria-label="تصفية حسب المادة"><option value="all">كل المواد</option></select></div><p class="sub" id="rpBankCount" style="margin:8px 0 0;color:var(--muted)"></p></div>
+    <div id="rpBankList"></div><div class="acts" style="justify-content:space-between"><button class="btn sm" id="rpPrev" data-rp-action="prev">السابق</button><span class="sub" id="rpPage"></span><button class="btn sm" id="rpNext" data-rp-action="next">التالي</button></div>
+  </div>
+  <div id="rp-mistakes" hidden>
+    <div class="card" style="margin-bottom:10px"><div class="sec-head"><div><h3>بطاقات المراجعة</h3><p class="sub">تُضاف الأسئلة التي تخطئ فيها تلقائيًا بعد تسليم الامتحان.</p></div><b id="rpDueLabel" class="pill gold">0 مستحقة</b></div><div id="rpFlashcard"></div></div>
+    <div id="rpMistakeList"></div>
+  </div>
+  <div id="rp-plan" hidden>
+    <div class="card"><div class="sec-head"><div><h3>خطة مذاكرة لمدة 7 أيام</h3><p class="sub">تقترح المواد بناءً على نتائجك، ويمكنك تعديل الخطة بنفسك.</p></div></div><button class="btn primary" data-rp-action="make-plan">إنشاء خطة ذكية لمدة أسبوع</button><div id="rpPlanList" style="margin-top:12px"></div></div>
+  </div>
+  <p class="sub" style="color:var(--muted);margin-top:12px">تُحفظ الأسئلة المحفوظة وبطاقات المراجعة وخطتك على هذا الجهاز فقط، ولا تُرسل إلى أي جهة.</p>
+</section>
+
+
+<section class="view" id="v-student-tools" hidden>
+ <div class="hero"><h2>مركز الطالب الذكي</h2><p>تابع تقدمك، نظّم وقتك، راجع بطاقاتك، واحتفظ بملفاتك الدراسية.</p>
+ <div class="hero-actions"><button class="btn inv" data-st-action="refresh">تحديث لوحة الإنجاز</button><button class="btn inv" data-st-action="notify">تفعيل التذكيرات</button></div></div>
+ <div class="grid st-stats" id="stStats"></div>
+ <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:12px;margin-top:14px">
+  <div class="card"><div class="sec-head"><h3>لوحة إنجازك</h3><span class="pill" id="stGradeLabel">ملخص</span></div><div id="stProgress"></div></div>
+  <div class="card"><div class="sec-head"><h3>إنجازاتك</h3><span class="pill gold">شارات</span></div><div id="stBadges" class="st-badges"></div></div>
+ </div>
+ <div class="card" style="margin-top:12px"><div class="sec-head"><h3>التقويم المدرسي</h3><span class="pill" id="stCalMonth"></span></div><div class="st-cal-head"><button class="btn sm" data-st-action="prev-month">السابق</button><b id="stCalTitle"></b><button class="btn sm" data-st-action="next-month">التالي</button></div><div class="st-calendar" id="stCalendar"></div><div id="stCalEvents" class="st-events"></div></div>
+ <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:12px;margin-top:12px">
+  <div class="card"><h3>بطاقات الحفظ الذكية</h3><p class="sub">أضف سؤالاً وإجابته، ثم اختبر نفسك. البطاقات محفوظة على هذا الجهاز.</p>
+   <label>السؤال<input id="stCardQ" placeholder="مثلاً: ما قانون مساحة المثلث؟"></label><label>الإجابة<textarea id="stCardA" rows="2" placeholder="اكتب الإجابة"></textarea></label>
+   <button class="btn primary" data-st-action="add-card">إضافة بطاقة</button><div id="stCards" style="margin-top:10px"></div>
+  </div>
+  <div class="card"><h3>تدريب متدرّج</h3><p class="sub">اختبر نفسك بالبطاقات التي أنشأتها. سجّل الصعوبة لتظهر لك البطاقات الأصعب أكثر.</p>
+   <div id="stQuiz"></div><button class="btn primary" data-st-action="start-quiz">ابدأ التدريب</button>
+  </div>
+ </div>
+ <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:12px;margin-top:12px">
+  <div class="card"><h3>حل السؤال بالتصوير</h3><p class="sub">ارفع صورة السؤال، وسيحاول التطبيق استخراج النص باستخدام OCR داخل المتصفح. راجع النص قبل استخدامه؛ OCR قد يخطئ.</p>
+   <input type="file" id="stPhoto" accept="image/*" capture="environment"><div id="stPhotoPreview"></div><button class="btn" data-st-action="ocr">استخراج نص السؤال</button>
+   <div id="stOcrStatus" class="sub" aria-live="polite"></div><textarea id="stOcrText" rows="4" placeholder="سيظهر النص المستخرج هنا..."></textarea>
+   <button class="btn primary" data-st-action="copy-ocr">نسخ النص</button>
+  </div>
+  <div class="card"><h3>مكتبة ملخصاتك</h3><p class="sub">احتفظ بملفات PDF والنصوص والملخصات على جهازك. لا تُرفع تلقائياً إلى الخادم.</p>
+   <input type="file" id="stFiles" accept=".pdf,.txt,.md,.doc,.docx,image/*" multiple><div id="stLibrary"></div>
+  </div>
+ </div>
+ <div class="card" style="margin-top:12px"><div class="sec-head"><h3>خطة الأسبوع</h3><span class="pill">مساعدة تنظيمية</span></div><div id="stWeekPlan"></div><button class="btn" data-st-action="make-week">إنشاء خطة من واجباتك وامتحاناتك</button></div>
+ <div class="card" style="margin-top:12px"><h3>وضع دون إنترنت</h3><p class="sub">يحاول التطبيق حفظ واجهته الأساسية للعمل عند انقطاع الاتصال. لا تُخزّن بيانات Firebase الخاصة أو معلومات تسجيل الدخول في ذاكرة التخزين المؤقت.</p><div id="stOfflineStatus" class="sub">حالة التخزين المؤقت غير معروفة بعد.</div><button class="btn" data-st-action="offline">تفعيل وضع دون إنترنت</button></div>
+</section>
+</main>
+<footer>مدرستي الذكية 9 · المنهاج الفلسطيني · الصف التاسع</footer>
+</div>
+
+<!-- dhikr bubble -->
+<div class="bubble" id="bubble" role="status" aria-live="off">
+  <div class="grip" id="grip"><small><span>ذكر الله</span><span id="dhCount" class="mono">10</span></small><div class="tx" id="dhText"></div></div>
+  <button data-act="dhSpeak" title="استمع" aria-label="استمع">♪</button>
+  <button data-act="dhNext" title="التالي" aria-label="الذكر التالي">›</button>
+  <button data-act="dhMin" title="تصغير" aria-label="تصغير">–</button>
+</div>
+
+<!-- modals -->
+<div class="overlay" id="roleModal" hidden><div class="modal"><h3>تبديل الحساب</h3>
+  <form data-form="role"><div class="field"><label for="roleSel">نوع الحساب</label><select id="roleSel"><option value="student">طالب تاسع أساسي</option><option value="teacher">معلم المنهاج</option></select></div>
+  <div class="field" id="emailBox" hidden><label for="emailInp">بريد المعلم</label><input type="email" id="emailInp" autocomplete="username" dir="ltr"></div>
+  <div class="field" id="pinBox" hidden><label for="pinInp" id="pinLbl">كلمة مرور المعلم</label><input type="password" id="pinInp" autocomplete="current-password"></div>
+  <p id="roleErr" style="color:var(--bad);font-size:13px;margin-top:8px" hidden>الرمز غير صحيح.</p>
+  <div class="acts"><button type="button" class="btn" data-act="close" data-v="roleModal">إلغاء</button><button class="btn primary" type="submit">تطبيق</button></div></form></div></div>
+
+<div class="overlay" id="imgModal" hidden data-act="close" data-v="imgModal"><img id="imgFull" alt="" style="max-width:95%;max-height:90%;border-radius:12px;margin:auto"></div>
+<div class="overlay" id="taskModal" hidden><div class="modal"><h3>إضافة واجب</
